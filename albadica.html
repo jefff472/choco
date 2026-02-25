@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Jardín de Tami 🌷✨</title>
+  <style>
+    /* RESET (Sin el bloqueo que congelaba el iPhone) */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent; /* Quita el cuadro gris al tocar en iPhone */
+    }
+
+    body {
+      background-color: #0d0d0d;
+      color: #fff;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100vw;
+      transition: background-color 2s ease;
+    }
+
+    #escenario {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .instruccion {
+      font-size: 1.2rem;
+      color: #fddba3;
+      margin-bottom: 30px;
+      letter-spacing: 2px;
+      animation: latido 2s infinite;
+      text-align: center;
+      padding: 0 20px;
+      z-index: 50;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+      pointer-events: none; 
+    }
+
+    /* --- FASE 1: EL TOCADISCOS --- */
+    #fase1 {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 2s ease;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .tocadiscos {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      background: #2a1b12;
+      border-radius: 15px;
+      border: 5px solid #4a3020;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .vinilo {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, #111 40%, #222 60%, #111 80%);
+      border-radius: 50%;
+      border: 2px solid #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.5s linear;
+    }
+
+    .centro-vinilo { width: 70px; height: 70px; background: #c28b3a; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+    .hueco { width: 10px; height: 10px; background: #000; border-radius: 50%; }
+    .girando { animation: girarVinilo 3s linear infinite; }
+
+    .aguja {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 80px;
+      height: 120px;
+      transform-origin: top right;
+      transform: rotate(-30deg);
+      transition: transform 0.5s ease;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .brazo { width: 4px; height: 100px; background: silver; position: absolute; right: 10px; }
+    .cabezal { width: 15px; height: 25px; background: #333; position: absolute; bottom: 0; right: 5px; }
+    .aguja-activa { transform: rotate(15deg); }
+
+    /* --- FASE 2: FRASCO MÁGICO --- */
+    #fase2 {
+      position: absolute;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 2s ease;
+      z-index: 20;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .particula-fondo {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fddba3;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #ffb347;
+      animation: flotarArriba 10s linear infinite;
+      z-index: 15;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .frasco {
+      width: 130px;
+      height: 170px;
+      border: 3px solid rgba(255, 255, 255, 0.4);
+      border-radius: 20px 20px 15px 15px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(253,219,163,0.15) 100%);
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(253, 219, 163, 0.4), inset 0 0 20px rgba(255, 179, 71, 0.3);
+      animation: latidoGlow 3s infinite alternate;
+      z-index: 25;
+    }
+
+    .tapa-frasco { 
+      position: absolute; 
+      top: -20px; 
+      left: 10px; 
+      width: 104px; 
+      height: 20px; 
+      background: linear-gradient(90deg, #5c3a21, #8b5a2b, #5c3a21);
+      border-radius: 5px; 
+      border-bottom: 2px solid #3a2212;
+      transition: transform 0.3s ease;
+    }
+
+    .frasco-abierto .tapa-frasco { transform: translateY(-20px) rotate(-10deg); }
+
+    .luciernaga {
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      box-shadow: 0 0 15px #fff, 0 0 30px #fddba3;
+      animation: flotarDentro 4s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    .mensaje-pergamino {
+      position: absolute;
+      width: 300px;
+      padding: 25px;
+      background: radial-gradient(circle, rgba(40, 20, 10, 0.95) 0%, rgba(20, 10, 5, 0.9) 100%);
+      border: 1px solid #ffb347;
+      border-radius: 15px;
+      color: #fddba3;
+      text-align: center;
+      font-style: italic;
+      font-size: 1.2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(253, 219, 163, 0.3);
+      opacity: 0;
+      transform: scale(0.5) translateY(50px);
+      transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* --- FASE 3: EL JARDÍN DEFINITIVO --- */
+    #fase3 {
+      position: absolute;
+      display: none;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 2s ease;
+      z-index: 30;
+      cursor: pointer; /* Le dice a Safari que toda la pantalla es clickeable */
+    }
+
+    .flor-detalle {
+      position: absolute;
+      width: 60px;
+      height: 140px;
+      transform: scale(0);
+      transform-origin: bottom center;
+      animation: crecerFlor 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    .stem { position: absolute; bottom: 0; left: 28px; width: 4px; height: 80px; background: linear-gradient(to top, #2e7d32, #4caf50); border-radius: 2px; }
+    .leaf { position: absolute; width: 25px; height: 12px; background: #4caf50; border-radius: 12px 0 12px 0; }
+    .leaf-left { bottom: 20px; left: 8px; transform: rotate(-40deg); }
+    .leaf-right { bottom: 40px; left: 28px; transform: rotate(40deg) scaleX(-1); }
+
+    .cabeza-flor { position: absolute; bottom: 70px; left: 0; width: 60px; height: 60px; }
+    .t-cen { width: 26px; height: 40px; background: linear-gradient(to top, #c71585, #ff1493); border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%; position: absolute; left: 17px; bottom: 0; z-index: 3; box-shadow: inset 0 -5px 10px rgba(0,0,0,0.3);}
+    .t-izq { width: 22px; height: 35px; background: #ff69b4; border-radius: 50% 50% 10% 20%; position: absolute; left: 10px; bottom: 0; transform: rotate(-25deg); z-index: 2; }
+    .t-der { width: 22px; height: 35px; background: #ff69b4; border-radius: 50% 50% 20% 10%; position: absolute; left: 28px; bottom: 0; transform: rotate(25deg); z-index: 2; }
+
+    .l-pet { width: 14px; height: 45px; background: linear-gradient(to top, #fff0f5, #fff); border-radius: 50%; position: absolute; bottom: 0; left: 23px; transform-origin: bottom center; box-shadow: inset 0 -3px 8px rgba(255, 105, 180, 0.4); }
+    .l-p1 { transform: rotate(-55deg); height: 35px; }
+    .l-p2 { transform: rotate(-25deg); }
+    .l-p3 { transform: rotate(0deg); z-index: 3; background: linear-gradient(to top, #ffe4e1, #fff); }
+    .l-p4 { transform: rotate(25deg); }
+    .l-p5 { transform: rotate(55deg); height: 35px; }
+    .l-estambre { width: 3px; height: 25px; background: #ffd700; position: absolute; bottom: 5px; left: 28px; z-index: 4; border-radius: 2px; }
+
+    .corazon-cayendo {
+      position: absolute;
+      top: -50px;
+      font-size: 24px;
+      animation: caerCorazon linear forwards;
+      z-index: 25;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* MENSAJE FINAL (La Carta) */
+    #mensaje-final {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 3s ease 1.5s; 
+      z-index: 60;
+      pointer-events: none; 
+    }
+
+    .carta-poema {
+      background: rgba(20, 10, 15, 0.85);
+      border: 2px solid #ff69b4;
+      padding: 30px 20px;
+      border-radius: 20px;
+      box-shadow: 0 0 40px rgba(255, 20, 147, 0.4);
+      color: #fff;
+    }
+
+    .carta-poema p {
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+      line-height: 1.5;
+      font-style: italic;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .firma {
+      margin-top: 25px;
+      font-size: 1.5rem;
+      color: #fddba3;
+      font-weight: bold;
+      text-shadow: 0 0 15px #ffb347;
+      letter-spacing: 1px;
+    }
+
+    /* ANIMACIONES */
+    @keyframes latido { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.05); opacity: 1; } }
+    @keyframes girarVinilo { 100% { transform: rotate(360deg); } }
+    @keyframes flotarDentro { 0% { transform: translateY(0px) translateX(0px); } 100% { transform: translateY(-30px) translateX(20px); } }
+    @keyframes latidoGlow { 0% { box-shadow: 0 0 20px rgba(253, 219, 163, 0.2), inset 0 0 15px rgba(255, 179, 71, 0.2); } 100% { box-shadow: 0 0 45px rgba(253, 219, 163, 0.6), inset 0 0 35px rgba(255, 179, 71, 0.5); } }
+    @keyframes flotarArriba { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 20% { opacity: 0.6; } 80% { opacity: 0.6; } 100% { transform: translateY(-20vh) scale(1.5); opacity: 0; } }
+    @keyframes crecerFlor { 0% { transform: scale(0) translateY(50px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    @keyframes caerCorazon { to { transform: translateY(110vh) rotate(360deg); } }
+
+  </style>
+</head>
+<body>
+
+  <audio id="musica" loop>
+    <source src="cancion.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="escenario">
+    
+    <!-- FASE 1 -->
+    <div id="fase1">
+      <div class="instruccion" id="texto-aguja">Amor, toca la aguja para empezar...</div>
+      <div class="tocadiscos">
+        <div class="vinilo" id="disco">
+          <div class="centro-vinilo"><div class="hueco"></div></div>
+        </div>
+        <!-- Aquí está la aguja, le pusimos onclick vacío para forzar a Safari a reconocerla -->
+        <div class="aguja" id="aguja" onclick="">
+          <div class="brazo"></div>
+          <div class="cabezal"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 2 -->
+    <div id="fase2">
+      <div class="instruccion" style="position: absolute; top: 15%;">Toca el frasco para liberar lo que siento...</div>
+      <div class="frasco" id="frasco" onclick="">
+        <div class="tapa-frasco"></div>
+        <div class="luciernaga" style="top:40px; left:30px;"></div>
+        <div class="luciernaga" style="top:80px; left:80px; animation-delay: 0.5s;"></div>
+        <div class="luciernaga" style="top:120px; left:50px; animation-delay: 1s;"></div>
+      </div>
+      <div id="mensaje-box" class="mensaje-pergamino"></div>
+    </div>
+
+    <!-- FASE 3 -->
+    <div id="fase3" onclick="">
+      <div class="instruccion" id="texto-jardin" style="position:absolute; top:15%; width:100%;">Toca la oscuridad para sembrar nuestro jardín...</div>
+    </div>
+
+    <!-- MENSAJE FINAL POÉTICO -->
+    <div id="mensaje-final">
+      <div class="carta-poema">
+        <p>"Eres el abrazo que necesito cuando el mundo pesa.</p>
+        <p>Contigo, hasta lo gris aprendió tu nombre.</p>
+        <p>Y en el brillo de tus ojos ámbar, encontré el único jardín donde quiero vivir para siempre."</p>
+        <div class="firma">Te amo con mi vida, Tami ❤️</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const aguja = document.getElementById('aguja');
+    const disco = document.getElementById('disco');
+    const musica = document.getElementById('musica');
+    const fase1 = document.getElementById('fase1');
+    const fase2 = document.getElementById('fase2');
+    const fase3 = document.getElementById('fase3');
+    const frasco = document.getElementById('frasco');
+    const mensajeBox = document.getElementById('mensaje-box');
+    const textoJardin = document.getElementById('texto-jardin');
+    const mensajeFinal = document.getElementById('mensaje-final');
+
+    let toquesFrasco = 0;
+    let floresPlantadas = 0;
+    const TOTAL_FLORES_MANUALES = 5;
+
+    const mensajes = [
+      "Por darme paz en medio del caos...",
+      "Por ser el lugar seguro donde mi corazón descansa...",
+      "Porque cada día a tu lado es mi poema favorito."
+    ];
+
+    // FASE 1 - Ahora usa 'click' universal y seguro
+    aguja.addEventListener('click', () => {
+      aguja.classList.add('aguja-activa');
+      disco.classList.add('girando');
+      document.getElementById('texto-aguja').style.opacity = '0';
+      
+      musica.play().catch(e => console.log("Auto-play esperando..."));
+      document.body.style.backgroundColor = "#1a0b05"; 
+
+      setTimeout(() => {
+        fase1.style.opacity = '0';
+        setTimeout(() => {
+          fase1.style.display = 'none';
+          fase2.style.display = 'flex';
+          generarFondoFase2(); 
+          setTimeout(() => { fase2.style.opacity = '1'; }, 100);
+        }, 2000);
+      }, 3500);
+    });
+
+    // FASE 2
+    function generarFondoFase2() {
+      for(let i=0; i<30; i++) {
+        let p = document.createElement('div');
+        p.classList.add('particula-fondo');
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (8 + Math.random() * 10) + 's';
+        p.style.animationDelay = (Math.random() * 5) + 's';
+        fase2.appendChild(p);
+      }
+    }
+
+    frasco.addEventListener('click', () => {
+      if (toquesFrasco >= mensajes.length) return;
+
+      frasco.classList.add('frasco-abierto');
+      frasco.style.animation = 'none';
+      frasco.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        frasco.style.transform = 'scale(1)';
+        frasco.classList.remove('frasco-abierto');
+        frasco.style.animation = 'latidoGlow 3s infinite alternate';
+      }, 400);
+
+      mensajeBox.innerText = mensajes[toquesFrasco];
+      mensajeBox.style.opacity = '1';
+      mensajeBox.style.transform = 'translateY(-140px) scale(1)';
+
+      toquesFrasco++;
+
+      setTimeout(() => {
+        mensajeBox.style.opacity = '0';
+        mensajeBox.style.transform = 'translateY(-100px) scale(0.8)';
+        
+        if (toquesFrasco === mensajes.length) {
+          setTimeout(() => transicionFase3(), 1500);
+        }
+      }, 4000); 
+    });
+
+    function transicionFase3() {
+      fase2.style.opacity = '0';
+      setTimeout(() => {
+        fase2.style.display = 'none';
+        fase3.style.display = 'block';
+        setTimeout(() => { fase3.style.opacity = '1'; }, 100);
+      }, 2000);
+    }
+
+    // FASE 3
+    function crearFlor(x, y, auto = false) {
+      const flor = document.createElement('div');
+      flor.classList.add('flor-detalle');
+      
+      const esTulipan = Math.random() > 0.4; 
+      
+      if (esTulipan) {
+        flor.innerHTML = `
+          <div class="cabeza-flor">
+            <div class="t-izq"></div><div class="t-der"></div><div class="t-cen"></div>
+          </div>
+          <div class="leaf leaf-left"></div><div class="leaf leaf-right"></div><div class="stem"></div>
+        `;
+      } else {
+        flor.innerHTML = `
+          <div class="cabeza-flor">
+            <div class="l-pet l-p1"></div><div class="l-pet l-p2"></div><div class="l-pet l-p3"></div><div class="l-pet l-p4"></div><div class="l-pet l-p5"></div>
+            <div class="l-estambre"></div>
+          </div>
+          <div class="leaf leaf-left"></div><div class="leaf leaf-right"></div><div class="stem"></div>
+        `;
+      }
+
+      flor.style.left = (x - 30) + 'px'; 
+      flor.style.top = (y - 140) + 'px'; 
+      
+      const escala = auto ? (0.5 + Math.random() * 0.5) : (0.8 + Math.random() * 0.3);
+      flor.style.transform = `scale(${escala})`;
+      fase3.appendChild(flor);
+    }
+
+    fase3.addEventListener('click', (e) => {
+      if (floresPlantadas >= TOTAL_FLORES_MANUALES) return;
+
+      crearFlor(e.clientX, e.clientY);
+      floresPlantadas++;
+
+      if (floresPlantadas === 1) {
+        textoJardin.style.opacity = '0'; 
+      }
+
+      if (floresPlantadas === TOTAL_FLORES_MANUALES) {
+        setTimeout(() => desatarElJardin(), 1000);
+      }
+    });
+
+    function crearCorazonCayendo() {
+      const corazon = document.createElement('div');
+      corazon.classList.add('corazon-cayendo');
+      corazon.innerHTML = Math.random() > 0.5 ? '💖' : '🌷';
+      corazon.style.left = Math.random() * 100 + 'vw';
+      corazon.style.animationDuration = (4 + Math.random() * 3) + 's';
+      fase3.appendChild(corazon);
+      
+      setTimeout(() => corazon.remove(), 7000);
+    }
+
+    function desatarElJardin() {
+      document.body.style.backgroundColor = "#120a1f";
+      
+      for(let i=0; i<25; i++) {
+        setTimeout(() => {
+          const posX = Math.random() * window.innerWidth;
+          const posY = (window.innerHeight / 2) + 50 + (Math.random() * (window.innerHeight / 2));
+          crearFlor(posX, posY, true);
+        }, i * 200); 
+      }
+
+      setInterval(crearCorazonCayendo, 400);
+
+      setTimeout(() => {
+        mensajeFinal.style.pointerEvents = 'auto'; 
+      }, 3000);
+
+      mensajeFinal.style.opacity = '1';
+    }
+
+  </script>
+</body>
+</html>
